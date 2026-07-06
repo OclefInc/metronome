@@ -1,0 +1,318 @@
+/* ---- Demo page chrome ---- */
+html, body { margin: 0; padding: 0; }
+body {
+  min-height: 100vh;
+  background: #f5f5f7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* ---- Oclef Pro — Metronome (matches metronome.css) ---- */
+.met-card {
+  --accent: #eb6a18;
+  --ink: #1d1d1f;
+  --ink-2: #86868b;
+  --ink-3: #aeaeb2;
+  --line: #d2d2d7;
+  --fill-1: rgba(120, 120, 128, 0.10);
+  --fill-2: rgba(120, 120, 128, 0.16);
+
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 34px 28px 26px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  border-radius: 28px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.08), 0 2px 10px rgba(0, 0, 0, 0.03);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-sizing: border-box;
+}
+
+.met-card *, .met-card *::before, .met-card *::after { box-sizing: border-box; }
+.met-card button { touch-action: manipulation; -webkit-user-select: none; user-select: none; font-family: inherit; }
+.met-card :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.met-tempo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+}
+
+.met-bpm { text-align: center; }
+
+.met-bpm-input {
+  appearance: textfield;
+  -moz-appearance: textfield;
+  border: none;
+  background: transparent;
+  width: 3.2ch;
+  font-size: 92px;
+  font-weight: 200;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-align: center;
+  color: var(--ink);
+  padding: 0;
+  border-radius: 10px;
+}
+.met-bpm-input::-webkit-outer-spin-button,
+.met-bpm-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.met-bpm-input:focus { outline: none; box-shadow: inset 0 -2px 0 var(--accent); }
+
+.met-sub {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.met-sub .met-unit { font-size: 14px; margin-right: 2px; }
+
+.met-step {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 300;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.08s;
+}
+.met-step:hover { background: var(--fill-1); }
+.met-step:active { transform: scale(0.92); }
+
+.met-ruler {
+  position: relative;
+  height: 72px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%);
+}
+.met-ruler.is-drag { cursor: grabbing; }
+
+.met-ruler-track {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1680px;
+  transition: transform 0.12s ease-out;
+  will-change: transform;
+}
+.met-ruler.is-drag .met-ruler-track { transition: none; }
+
+.met-ruler-minor,
+.met-ruler-major {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+.met-ruler-minor {
+  top: 18px;
+  height: 13px;
+  background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 6px);
+}
+.met-ruler-major {
+  top: 11px;
+  height: 26px;
+  background: repeating-linear-gradient(90deg, #b4b4ba 0 1.5px, transparent 1.5px 60px);
+}
+.met-ruler-labels { position: absolute; left: 0; top: 46px; width: 100%; }
+.met-ruler-labels span {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+
+.met-ruler-needle {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  height: 36px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.met-ruler-needle::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateX(-50%);
+}
+
+.met-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 13px;
+  min-height: 32px;
+}
+
+.met-dot {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  background: var(--line);
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s, box-shadow 0.25s, border-color 0.15s;
+}
+.met-dot.is-accent { background: var(--accent); transform: scale(1.18); }
+.met-dot.is-mute { background: transparent; border-color: var(--line); }
+.met-dot.is-on { background: #8e8e93; box-shadow: 0 0 0 5px rgba(60, 60, 67, 0.10); }
+.met-dot.is-accent.is-on { background: var(--accent); box-shadow: 0 0 0 6px rgba(235, 106, 24, 0.22); }
+.met-dot.is-mute.is-on { background: transparent; box-shadow: 0 0 0 5px rgba(60, 60, 67, 0.08); }
+.met-dot.is-pulse { animation: metPulse 0.18s ease-out; }
+
+@keyframes metPulse {
+  from { transform: scale(1.45); }
+}
+
+.met-seg {
+  position: relative;
+  display: flex;
+  background: var(--fill-1);
+  border-radius: 10px;
+  padding: 2px;
+  height: 34px;
+}
+
+.met-seg-pill {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc((100% - 4px) / 8);
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.10), 0 0 1px rgba(0, 0, 0, 0.06);
+  transition: transform 0.25s cubic-bezier(0.3, 0.7, 0.4, 1);
+  transform: translateX(200%);
+}
+
+.met-seg-btn {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  cursor: pointer;
+  border-radius: 8px;
+  transition: color 0.2s;
+  padding: 0;
+}
+.met-seg-btn.is-active { color: var(--ink); font-weight: 600; }
+
+.met-transport {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px;
+}
+
+.met-circle {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  border: none;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.1s, background 0.2s, color 0.2s, filter 0.15s;
+}
+.met-circle:active { transform: scale(0.94); }
+
+.met-tap {
+  background: var(--fill-1);
+  color: var(--ink);
+}
+.met-tap:hover { background: var(--fill-2); }
+.met-tap.is-flash { background: rgba(235, 106, 24, 0.16); color: var(--accent); }
+
+.met-start {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(235, 106, 24, 0.32);
+}
+.met-start:hover { filter: brightness(1.05); }
+.met-start.is-playing {
+  background: rgba(235, 106, 24, 0.14);
+  color: var(--accent);
+  box-shadow: none;
+}
+
+.met-volume {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 6px;
+}
+.met-volume svg { flex: none; opacity: 0.45; }
+.met-volume-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--accent) var(--fill, 80%), rgba(120, 120, 128, 0.18) var(--fill, 80%));
+  cursor: pointer;
+}
+.met-volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25), 0 0 1px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+}
+.met-volume-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  border: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25), 0 0 1px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+}
+
+@media (max-width: 420px) {
+  .met-card { padding: 28px 18px 22px; border-radius: 24px; gap: 17px; }
+  .met-bpm-input { font-size: 76px; }
+  .met-seg-btn { font-size: 11px; }
+  .met-circle { width: 64px; height: 64px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .met-dot, .met-circle, .met-step, .met-seg-pill, .met-ruler-track { transition: none; }
+  .met-dot.is-pulse { animation: none; }
+}
